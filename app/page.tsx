@@ -1,10 +1,6 @@
 import Link from 'next/link';
-import dynamic from 'next/dynamic';
 import { BookOpen, Code2, Server, Container, ArrowRight, Github } from 'lucide-react';
-
-const ParticleHero = dynamic(() => import('@/components/ParticleHero'), {
-  ssr: false,
-});
+import ParticleHeroLoader from '@/components/ParticleHeroLoader';
 
 const topics = [
   {
@@ -36,8 +32,8 @@ const topics = [
 export default function HomePage() {
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-hidden">
-      {/* Three.js particle background */}
-      <ParticleHero />
+      {/* Three.js particle background (client-only) */}
+      <ParticleHeroLoader />
 
       {/* Subtle gradient overlay for readability */}
       <div className="pointer-events-none fixed inset-0 -z-[5] bg-gradient-to-b from-black/40 via-transparent to-black/80" />
