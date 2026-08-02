@@ -10,13 +10,13 @@
     "postinstall": "fumadocs-mdx"
   },
   "dependencies": {
-    "fumadocs-core": "^15.2.0",
-    "fumadocs-mdx": "^11.5.0",
-    "fumadocs-ui": "^15.2.0",
+    "fumadocs-core": "^16.12.1",
+    "fumadocs-mdx": "^15.2.0",
+    "fumadocs-ui": "^16.12.1",
     "lucide-react": "^0.475.0",
-    "next": "^15.3.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
+    "next": "16.2.12",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
     "three": "^0.172.0"
   },
   "devDependencies": {
@@ -27,7 +27,7 @@
     "@types/react-dom": "^19",
     "@types/three": "^0.172.0",
     "eslint": "^9",
-    "eslint-config-next": "^15.3.0",
+    "eslint-config-next": "16.2.12",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
