@@ -1,0 +1,84 @@
+---
+title: Node.js Core
+description: Event loop, modules, streams, Buffer and core runtime concepts.
+---
+
+**Difficulty**: Intermediate
+
+## 1. What is Node.js?
+
+**Answer:**  
+Node.js is a JavaScript runtime built on Chrome’s V8 engine.  
+It lets us run JavaScript on the server and is great for building APIs and real-time applications.
+
+**Example:**
+```js
+console.log("Hello from Node.js");
+```
+
+---
+
+## 2. Event Loop
+
+**Q: What is the Event Loop?**
+
+**Answer:**  
+The Event Loop allows Node.js to handle asynchronous operations even though JavaScript is single-threaded.
+
+**Example:**
+```js
+console.log("Start");
+setTimeout(() => console.log("Timeout"), 0);
+console.log("End");
+// Start → End → Timeout
+```
+
+<Accordions type="single">
+  <Accordion title="More">
+    Promises (microtasks) run before the next timer (macrotask).
+
+    ```js
+    console.log("1");
+    setTimeout(() => console.log("2"), 0);
+    Promise.resolve().then(() => console.log("3"));
+    console.log("4");
+    // 1 4 3 2
+    ```
+  </Accordion>
+</Accordions>
+
+---
+
+## 3. Modules
+
+**Q: What are modules in Node.js?**
+
+**Answer:**  
+Modules are separate files of reusable code.  
+We export from one file and import in another.
+
+**Example:**
+```js
+// math.js
+module.exports = function add(a, b) { return a + b; };
+
+// app.js
+const add = require("./math");
+```
+
+---
+
+## 4. Streams
+
+**Q: What are Streams?**
+
+**Answer:**  
+Streams let us process data piece by piece instead of loading everything into memory.  
+Very useful for large files.
+
+**Example:**
+```js
+const fs = require("fs");
+const stream = fs.createReadStream("file.txt");
+stream.on("data", chunk => console.log(chunk));
+```

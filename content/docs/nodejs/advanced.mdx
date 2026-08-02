@@ -1,0 +1,53 @@
+---
+title: Node.js Advanced
+description: Middleware, CORS, authentication, logging and testing.
+---
+
+## 1. Middleware
+
+**Q: What are middlewares?**
+
+**Answer:**  
+Middleware is a function that runs between the request and the response.  
+It can modify `req`/`res` or end the request.
+
+**Example:**
+```js
+app.use((req, res, next) => {
+  console.log("Middleware running");
+  next();
+});
+```
+
+---
+
+## 2. CORS
+
+**Q: How do you enable CORS?**
+
+**Answer:**  
+CORS allows requests from other domains.  
+In Express the easiest way is the `cors` package.
+
+**Example:**
+```js
+const cors = require("cors");
+app.use(cors());
+```
+
+---
+
+## 3. Authentication
+
+**Q: What is Authentication?**
+
+**Answer:**  
+Authentication means verifying who the user is.  
+Common approaches are JWT and sessions.
+
+**Example:**
+```js
+if (!req.headers.authorization) {
+  return res.status(401).send("Unauthorized");
+}
+```
