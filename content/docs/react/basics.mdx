@@ -1,0 +1,72 @@
+---
+title: React Basics
+description: Virtual DOM, state, props, lifecycle and core React concepts.
+---
+
+**Difficulty**: Intermediate
+
+## 1. How React works
+
+**Q: How does React work?**
+
+**Answer:**  
+React builds a Virtual DOM. When data changes it compares the new tree with the old one and updates only what changed in the real DOM.
+
+---
+
+## 2. State vs Props
+
+**Q: What is the difference between State and Props?**
+
+**Answer:**  
+Props are data passed from parent to child (read-only).  
+State is internal data that can change inside a component.
+
+**Example:**
+```js
+function Child({ name }) {
+  return <h1>{name}</h1>;
+}
+```
+
+---
+
+## 3. Virtual DOM
+
+**Q: What is Virtual DOM?**
+
+**Answer:**  
+A lightweight in-memory copy of the real DOM. React uses it to calculate the minimal set of changes needed.
+
+---
+
+## 4. Hooks
+
+**Q: What are Hooks?**
+
+**Answer:**  
+Hooks let functional components use state and other React features.  
+Most common ones are `useState` and `useEffect`.
+
+**Example:**
+```js
+const [count, setCount] = useState(0);
+```
+
+---
+
+## 5. useEffect
+
+**Q: What is useEffect?**
+
+**Answer:**  
+`useEffect` runs side effects after render.  
+It replaces lifecycle methods like `componentDidMount` and `componentWillUnmount`.
+
+**Example:**
+```js
+useEffect(() => {
+  console.log("Mounted");
+  return () => console.log("Cleanup");
+}, []);
+```

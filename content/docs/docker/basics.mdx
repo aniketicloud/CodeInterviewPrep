@@ -1,0 +1,76 @@
+---
+title: Docker Basics
+description: Containers, images, Dockerfile, Hub and practical Docker concepts.
+---
+
+**Difficulty**: Intermediate
+
+## 1. Benefits of Docker
+
+**Q: What are the benefits of Docker?**
+
+**Answer:**  
+Docker makes applications run the same on every machine.  
+It is lightweight, starts fast, and makes deployment and scaling easier.
+
+---
+
+## 2. Container vs Image
+
+**Q: What is the difference between a Container and an Image?**
+
+**Answer:**  
+An **Image** is a template (blueprint).  
+A **Container** is a running instance of that image.
+
+**Example:**
+```bash
+docker run node:18
+```
+
+---
+
+## 3. Dockerfile
+
+**Q: What is a Dockerfile?**
+
+**Answer:**  
+A text file with instructions to build a Docker image.
+
+**Example:**
+```dockerfile
+FROM node:18
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY . .
+CMD ["node", "index.js"]
+```
+
+---
+
+## 4. Docker Hub
+
+**Q: What is Docker Hub?**
+
+**Answer:**  
+A public registry where you can store and pull Docker images.
+
+**Example:**
+```bash
+docker pull node:18
+```
+
+---
+
+## 5. Running in background
+
+**Q: How do you run a container in the background?**
+
+**Answer:**  
+Use the `-d` (detached) flag.
+
+**Example:**
+```bash
+docker run -d -p 3000:3000 my-app
+```
