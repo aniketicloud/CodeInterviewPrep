@@ -5,8 +5,8 @@ import ParticleHeroLoader from '@/components/ParticleHeroLoader';
 const topics = [
   {
     title: 'JavaScript',
-    description: 'Core language concepts, closures, prototypes, async patterns and more.',
-    href: '/docs/javascript',
+    description: 'Quiz answers you can say out loud, plus coding drills (debounce, flatten, promises…).',
+    href: '/docs/javascript/quiz',
     icon: Code2,
   },
   {
@@ -17,8 +17,8 @@ const topics = [
   },
   {
     title: 'React',
-    description: 'Components, hooks, state management, performance and modern React patterns.',
-    href: '/docs/react',
+    description: 'Spoken quiz on hooks and rendering, plus UI/hook coding placeholders.',
+    href: '/docs/react/quiz',
     icon: BookOpen,
   },
   {
@@ -92,10 +92,10 @@ export default function HomePage() {
             <ArrowRight className="h-4 w-4" />
           </Link>
           <Link
-            href="/docs/javascript"
+            href="/docs/javascript/quiz"
             className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-6 py-3 text-sm font-medium text-white/90 backdrop-blur-sm transition hover:bg-white/10"
           >
-            Browse JavaScript
+            Browse JavaScript Quiz
           </Link>
         </div>
       </section>

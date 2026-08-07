@@ -1,0 +1,459 @@
+---
+title: JavaScript Coding
+description: Practice implementing common JS interview utilities — spoken walkthroughs where ready, placeholders for the rest.
+---
+
+Coding rounds are different from quiz: you **write code** and explain as you go.  
+Below: a few full solutions in plain language, then a longer placeholder list to practice later.
+
+**How to practice a placeholder:** restate the prompt, pick a simple example, write the happy path, then talk about edge cases.
+
+---
+
+# Solutions (ready to study)
+
+## 1. Make Counter
+
+**Prompt:** Write a function that accepts an integer and returns a function. Each call to the returned function returns the next increasing value.
+
+**Tags:** `closures` · `functions`  
+**Difficulty:** Easy
+
+**How I'd explain it:**  
+I need private state that survives between calls — that's a closure. Outer function holds `count`, inner function increments and returns it.
+
+**Solution:**
+```js
+function makeCounter(initial = 0) {
+  let count = initial;
+  return function () {
+    return count++;
+  };
+}
+
+const c = makeCounter(1);
+c(); // 1
+c(); // 2
+c(); // 3
+```
+
+<Accordions type="single">
+  <Accordion title="More / follow-ups">
+    Interviewers may ask for `increment`, `decrement`, `reset` on an object instead of a single function. Same idea — close over one variable.
+  </Accordion>
+</Accordions>
+
+---
+
+## 2. Flatten
+
+**Prompt:** Implement a function that recursively flattens a nested array into a single level.
+
+**Tags:** `arrays` · `recursion`  
+**Difficulty:** Medium
+
+**How I'd explain it:**  
+Walk each item. If it's an array, flatten it and push the pieces; if not, push the value. I'd start with a recursive version, then mention stack/iterative if they want no recursion.
+
+**Solution:**
+```js
+function flatten(arr) {
+  const result = [];
+  for (const item of arr) {
+    if (Array.isArray(item)) {
+      result.push(...flatten(item));
+    } else {
+      result.push(item);
+    }
+  }
+  return result;
+}
+
+flatten([1, [2, [3, 4], 5]]); // [1, 2, 3, 4, 5]
+```
+
+<Accordions type="single">
+  <Accordion title="More / follow-ups">
+    - Built-in: `arr.flat(Infinity)`.
+    - Follow-up: depth limit (`flat(1)` style).
+    - Follow-up: do not use spread for huge arrays (stack/perf) — use a loop + `push`.
+  </Accordion>
+</Accordions>
+
+---
+
+## 3. Debounce
+
+**Prompt:** Implement a function that delays running `fn` until calls have stopped for `wait` milliseconds.
+
+**Tags:** `async` · `closures` · `timers`  
+**Difficulty:** Medium
+
+**How I'd explain it:**  
+Every call resets a timer. Only when the user stops calling for `wait` ms do we actually run `fn`. Classic for search boxes.
+
+**Solution:**
+```js
+function debounce(fn, wait) {
+  let timerId;
+  return function (...args) {
+    clearTimeout(timerId);
+    timerId = setTimeout(() => {
+      fn.apply(this, args);
+    }, wait);
+  };
+}
+
+// usage
+const onSearch = debounce((q) => console.log("search", q), 300);
+```
+
+<Accordions type="single">
+  <Accordion title="More / follow-ups">
+    Follow-ups: `cancel()`, `flush()`, leading-edge debounce, or throttle (run at most once per window while events keep firing).
+  </Accordion>
+</Accordions>
+
+---
+
+## 4. Promise.all
+
+**Prompt:** Implement `Promise.all`: resolve to an array of results if all input promises resolve; reject if any rejects.
+
+**Tags:** `async` · `promises`  
+**Difficulty:** Medium
+
+**How I'd explain it:**  
+Empty list → resolve `[]`. Otherwise track how many finished. On each success store result at the same index. When count hits length, resolve. On first failure, reject.
+
+**Solution:**
+```js
+function promiseAll(promises) {
+  return new Promise((resolve, reject) => {
+    const list = Array.from(promises);
+    const n = list.length;
+    if (n === 0) {
+      resolve([]);
+      return;
+    }
+
+    const results = new Array(n);
+    let done = 0;
+
+    list.forEach((p, i) => {
+      Promise.resolve(p).then(
+        (value) => {
+          results[i] = value;
+          done += 1;
+          if (done === n) resolve(results);
+        },
+        (err) => reject(err)
+      );
+    });
+  });
+}
+```
+
+---
+
+## 5. Deep Clone
+
+**Prompt:** Implement a deep clone for JSON-serializable values (objects, arrays, primitives).
+
+**Tags:** `objects` · `recursion`  
+**Difficulty:** Medium
+
+**How I'd explain it:**  
+Primitives return as-is. Arrays map clone. Objects copy each own key recursively. I'd mention `structuredClone` in real apps, and that this simple version does not handle Date, Map, cycles, etc. unless asked.
+
+**Solution:**
+```js
+function deepClone(value) {
+  if (value === null || typeof value !== "object") {
+    return value;
+  }
+
+  if (Array.isArray(value)) {
+    return value.map((item) => deepClone(item));
+  }
+
+  const result = {};
+  for (const key of Object.keys(value)) {
+    result[key] = deepClone(value[key]);
+  }
+  return result;
+}
+```
+
+<Accordions type="single">
+  <Accordion title="More / follow-ups">
+    - Cycles: keep a `WeakMap` of seen objects.
+    - Dates: `new Date(value.getTime())`.
+    - Production: prefer `structuredClone` when available.
+  </Accordion>
+</Accordions>
+
+---
+
+# Placeholders (practice list)
+
+> Solutions coming later. Use **title + prompt + tags** to drill.
+
+### Throttle
+
+**Prompt:** Implement a function that limits how often `fn` can run — at most once every `wait` ms while calls continue.
+
+**Tags:** `async` · `timers` · `closures`  
+**Difficulty:** Medium
+
+---
+
+### Curry
+
+**Prompt:** Convert a multi-argument function into a chain of single-argument calls until all args are provided, then run it.
+
+**Tags:** `functions` · `closures`  
+**Difficulty:** Medium
+
+---
+
+### Deep Equal
+
+**Prompt:** Write a function that checks whether two values are deeply equal (objects/arrays nested).
+
+**Tags:** `objects` · `arrays` · `recursion`  
+**Difficulty:** Medium
+
+---
+
+### Event Emitter
+
+**Prompt:** Implement a class with `on`, `off`, and `emit` for named events and callbacks.
+
+**Tags:** `classes` · `pubsub`  
+**Difficulty:** Medium
+
+---
+
+### Memoize
+
+**Prompt:** Return a memoized version of a function that caches results for the same argument.
+
+**Tags:** `functions` · `cache`  
+**Difficulty:** Medium
+
+---
+
+### Array.prototype.map
+
+**Prompt:** Implement `Array.prototype.map` (polyfill) — call the callback for each element and return a new array.
+
+**Tags:** `arrays` · `polyfill`  
+**Difficulty:** Easy
+
+---
+
+### Array.prototype.filter
+
+**Prompt:** Implement `Array.prototype.filter`.
+
+**Tags:** `arrays` · `polyfill`  
+**Difficulty:** Easy
+
+---
+
+### Array.prototype.reduce
+
+**Prompt:** Implement `Array.prototype.reduce` with optional initial value.
+
+**Tags:** `arrays` · `polyfill`  
+**Difficulty:** Easy
+
+---
+
+### Function.prototype.bind
+
+**Prompt:** Implement `bind` — return a new function with fixed `this` and optional preset args.
+
+**Tags:** `functions` · `this` · `polyfill`  
+**Difficulty:** Easy
+
+---
+
+### Promise.race
+
+**Prompt:** Implement `Promise.race` — settle with the first promise that settles.
+
+**Tags:** `async` · `promises`  
+**Difficulty:** Easy
+
+---
+
+### Promise.any
+
+**Prompt:** Implement `Promise.any` — resolve with the first fulfillment; reject only if all reject.
+
+**Tags:** `async` · `promises`  
+**Difficulty:** Medium
+
+---
+
+### Promise.allSettled
+
+**Prompt:** Implement `Promise.allSettled` — wait for all, return status + value/reason for each.
+
+**Tags:** `async` · `promises`  
+**Difficulty:** Medium
+
+---
+
+### Sleep
+
+**Prompt:** Implement `sleep(ms)` that returns a Promise resolving after `ms` milliseconds.
+
+**Tags:** `async` · `timers`  
+**Difficulty:** Easy
+
+---
+
+### Once
+
+**Prompt:** Wrap a function so it can only run successfully once; later calls return the first result.
+
+**Tags:** `functions` · `closures`  
+**Difficulty:** Easy
+
+---
+
+### Classnames
+
+**Prompt:** Join CSS class names from strings, objects, and arrays (truthy keys only for objects).
+
+**Tags:** `strings` · `utilities`  
+**Difficulty:** Medium
+
+---
+
+### Get (nested path)
+
+**Prompt:** Safely read a nested value from an object using a path string or array (`a.b.c`).
+
+**Tags:** `objects` · `utilities`  
+**Difficulty:** Easy
+
+---
+
+### Deep Omit
+
+**Prompt:** Remove specified keys from an object at any depth (including inside nested objects/arrays).
+
+**Tags:** `objects` · `recursion`  
+**Difficulty:** Medium
+
+---
+
+### Group By
+
+**Prompt:** Group array items into an object keyed by the result of an iteratee function.
+
+**Tags:** `arrays` · `objects`  
+**Difficulty:** Medium
+
+---
+
+### Unique Array
+
+**Prompt:** Return a new array with duplicate values removed (primitive equality).
+
+**Tags:** `arrays` · `set`  
+**Difficulty:** Easy
+
+---
+
+### Chunk
+
+**Prompt:** Split an array into groups of a given size.
+
+**Tags:** `arrays`  
+**Difficulty:** Easy
+
+---
+
+### Compose
+
+**Prompt:** Compose functions right-to-left: `compose(f, g, h)(x)` → `f(g(h(x)))`.
+
+**Tags:** `functions`  
+**Difficulty:** Easy
+
+---
+
+### Promisify
+
+**Prompt:** Convert an error-first callback function into one that returns a Promise.
+
+**Tags:** `async` · `callbacks`  
+**Difficulty:** Medium
+
+---
+
+### Type Utilities
+
+**Prompt:** Implement helpers like `isString`, `isNumber`, `isPlainObject` for common type checks.
+
+**Tags:** `types` · `utilities`  
+**Difficulty:** Easy
+
+---
+
+### JSON.stringify (basic)
+
+**Prompt:** Implement a simplified `JSON.stringify` for primitives, arrays, and plain objects.
+
+**Tags:** `serialization` · `recursion`  
+**Difficulty:** Medium
+
+---
+
+### Cancellable Timeout
+
+**Prompt:** Like `setTimeout`, but return a function that cancels the pending callback.
+
+**Tags:** `timers` · `closures`  
+**Difficulty:** Easy
+
+---
+
+### Map Async
+
+**Prompt:** Map an array with an async function; resolve to results in order when all complete.
+
+**Tags:** `async` · `arrays`  
+**Difficulty:** Medium
+
+---
+
+### Map Async Limit
+
+**Prompt:** Same as map async, but never run more than `limit` promises at once.
+
+**Tags:** `async` · `concurrency`  
+**Difficulty:** Medium
+
+---
+
+### Squash Object
+
+**Prompt:** Flatten a nested object into one level with path-like keys (`a.b.c`).
+
+**Tags:** `objects` · `recursion`  
+**Difficulty:** Medium
+
+---
+
+### List Format
+
+**Prompt:** Format a list of strings into a readable English list (`a, b, and c`).
+
+**Tags:** `strings` · `i18n`  
+**Difficulty:** Medium

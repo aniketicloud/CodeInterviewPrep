@@ -1,0 +1,383 @@
+---
+title: React Quiz
+description: Spoken-style React interview answers — short, simple, ready to say out loud.
+---
+
+**How to use:** Speak the **Answer**. Use **Example** when you need a code moment. Open **More** for follow-ups.
+
+---
+
+# Core ideas
+
+## 1. How React works
+
+**Q:** How does React work at a high level?
+
+**Answer:**  
+I describe UI as functions of state. React builds a Virtual DOM tree, compares the new tree with the old one when data changes, and updates only what needs to change in the real DOM.  
+That diffing step is what people call reconciliation.
+
+---
+
+## 2. Virtual DOM
+
+**Q:** What is the Virtual DOM?
+
+**Answer:**  
+It's a lightweight JS copy of the UI tree kept in memory.  
+React uses it to calculate the smallest set of real DOM updates instead of re-rendering the whole page by hand.
+
+---
+
+## 3. State vs Props
+
+**Q:** What is the difference between state and props?
+
+**Answer:**  
+Props are inputs from the parent — treat them as read-only.  
+State is data the component owns and can update over time with `useState` or a reducer.  
+When state changes, React re-renders that component.
+
+**Example:**
+```js
+function Child({ name }) {
+  return <h1>{name}</h1>; // props
+}
+
+function Counter() {
+  const [count, setCount] = useState(0); // state
+  return <button onClick={() => setCount(count + 1)}>{count}</button>;
+}
+```
+
+---
+
+## 4. Hooks
+
+**Q:** What are Hooks?
+
+**Answer:**  
+Hooks let function components use state and React features without classes.  
+Most common: `useState`, `useEffect`, `useRef`, `useMemo`, `useCallback`, `useContext`.  
+Rules: only call hooks at the top level, and only from React functions.
+
+---
+
+## 5. useState
+
+**Q:** How does `useState` work?
+
+**Answer:**  
+It returns the current value and a setter.  
+Calling the setter queues a re-render with the new value.  
+If the next value depends on the previous one, I use the functional form: `setCount(c => c + 1)`.
+
+---
+
+## 6. useEffect
+
+**Q:** What is `useEffect`?
+
+**Answer:**  
+It runs side effects after paint — fetch data, subscribe, talk to the DOM.  
+The dependency array controls when it re-runs.  
+The cleanup function runs before the next effect and on unmount.
+
+**Example:**
+```js
+useEffect(() => {
+  const id = setInterval(() => console.log("tick"), 1000);
+  return () => clearInterval(id);
+}, []);
+```
+
+<Accordions type="single">
+  <Accordion title="More">
+    - `[]` → once after mount (plus strict-mode double invoke in dev).
+    - No array → after every render (rare).
+    - `[x]` → when `x` changes.
+  </Accordion>
+</Accordions>
+
+---
+
+## 7. useRef
+
+**Q:** What is `useRef` for?
+
+**Answer:**  
+Two main jobs: hold a DOM node, or store a mutable value that does **not** trigger re-render when it changes.  
+Good for timers, previous values, and imperative DOM focus.
+
+**Example:**
+```js
+const inputRef = useRef(null);
+// <input ref={inputRef} />
+// inputRef.current.focus();
+```
+
+---
+
+## 8. Keys in lists
+
+**Q:** Why do we need keys when rendering lists?
+
+**Answer:**  
+Keys help React match items between renders so it updates the right row.  
+I use a stable id from data — not the array index if the list can reorder or insert in the middle.
+
+---
+
+## 9. Controlled vs uncontrolled inputs
+
+**Q:** Controlled vs uncontrolled components?
+
+**Answer:**  
+Controlled: React state is the source of truth (`value` + `onChange`).  
+Uncontrolled: the DOM holds the value; I read it with a ref when needed.  
+Forms in apps are usually controlled so validation and UI stay in sync.
+
+---
+
+## 10. Lifting state up
+
+**Q:** What does “lifting state up” mean?
+
+**Answer:**  
+When two siblings need the same data, I move that state to their closest shared parent and pass it down as props.  
+One source of truth, no sync bugs between copies.
+
+---
+
+# Composition and data flow
+
+## 11. props.children
+
+**Q:** What is `props.children`?
+
+**Answer:**  
+Whatever you put between a component’s opening and closing tags.  
+Great for layout wrappers, modals, and cards.
+
+**Example:**
+```js
+function Card({ children }) {
+  return <div className="card">{children}</div>;
+}
+```
+
+---
+
+## 12. Context API
+
+**Q:** What is Context API?
+
+**Answer:**  
+A way to share data deeply without prop drilling every level.  
+I create a context, provide a value high up, and consume it with `useContext` where needed.  
+I use it for theme, auth user, locale — not for every piece of state.
+
+**Example:**
+```js
+const ThemeContext = createContext("light");
+// <ThemeContext.Provider value={theme}>...</ThemeContext.Provider>
+// const theme = useContext(ThemeContext);
+```
+
+---
+
+## 13. Prop drilling
+
+**Q:** What is prop drilling and how do you avoid it?
+
+**Answer:**  
+Prop drilling is passing props through many layers that do not use them.  
+Fixes: Context, composition (children), or a small state library when the app grows.
+
+---
+
+## 14. Composition vs inheritance
+
+**Q:** Does React use inheritance for components?
+
+**Answer:**  
+No — React prefers composition.  
+We build UIs by nesting components and passing props/children, not by long class hierarchies.
+
+---
+
+# Performance and patterns
+
+## 15. React.memo
+
+**Q:** What does `React.memo` do?
+
+**Answer:**  
+It wraps a component so it skips re-render if props are shallow-equal to the last time.  
+Useful for expensive pure children when the parent re-renders often.  
+I do not wrap everything — measure first.
+
+---
+
+## 16. useMemo and useCallback
+
+**Q:** Difference between `useMemo` and `useCallback`?
+
+**Answer:**  
+`useMemo` caches a **computed value**.  
+`useCallback` caches a **function** reference.  
+Both only help when the cost of recalculating or breaking memoized children is real.
+
+---
+
+## 17. Lazy loading
+
+**Q:** What is lazy loading in React?
+
+**Answer:**  
+Load a component’s code only when it’s needed with `React.lazy` and `Suspense`.  
+Cuts initial bundle size for routes or heavy panels.
+
+**Example:**
+```js
+const Home = React.lazy(() => import("./Home"));
+// <Suspense fallback={<Spinner />}><Home /></Suspense>
+```
+
+---
+
+## 18. Code splitting
+
+**Q:** What is code splitting?
+
+**Answer:**  
+Breaking the JS bundle into smaller chunks loaded on demand.  
+In React apps we often split by route with dynamic `import()` and lazy components.
+
+---
+
+## 19. Virtualization
+
+**Q:** How do you render very long lists efficiently?
+
+**Answer:**  
+I only render the rows visible in the viewport (windowing/virtualization) with a library like `react-window`.  
+DOM size stays small even if the data is huge.
+
+---
+
+## 20. Error boundaries
+
+**Q:** What are error boundaries?
+
+**Answer:**  
+Components that catch render errors in their children and show a fallback UI instead of a blank screen.  
+In React they are still class-based (`getDerivedStateFromError` / `componentDidCatch`), or you use a library that wraps that idea.  
+They do not catch errors inside event handlers or async code by themselves.
+
+---
+
+# State management
+
+## 21. Local state vs global state
+
+**Q:** When is local state enough vs global store?
+
+**Answer:**  
+Local state if only one subtree cares.  
+Lift or Context if a few related parts share it.  
+A global store (Redux, Zustand, etc.) when many distant parts need the same data and updates get messy.
+
+---
+
+## 22. Redux
+
+**Q:** What is Redux in simple words?
+
+**Answer:**  
+One central store for app state.  
+You dispatch actions; reducers return the next state; UI subscribes to slices of the store.  
+Predictable, but for many apps Context or a lighter store is enough.
+
+---
+
+## 23. useReducer
+
+**Q:** When do you prefer `useReducer` over `useState`?
+
+**Answer:**  
+When next state depends on complex previous state or many related update types.  
+It keeps update logic in one reducer function instead of scattered setters.
+
+---
+
+# Hooks deep dives
+
+## 24. useEffect dependency pitfalls
+
+**Q:** Common mistakes with `useEffect` dependencies?
+
+**Answer:**  
+Missing deps causes stale values.  
+Unstable object/function deps cause infinite loops.  
+I keep deps honest, stabilize callbacks with `useCallback` when needed, and put pure calculations outside effects.
+
+---
+
+## 25. Stale closure
+
+**Q:** What is a stale closure in React?
+
+**Answer:**  
+An effect or callback “remembers” an old state/prop value because it closed over it and never re-subscribed.  
+Fix: correct dependency arrays, functional updates, or refs for always-latest values.
+
+---
+
+## 26. Strict Mode
+
+**Q:** What does React Strict Mode do in development?
+
+**Answer:**  
+It double-invokes some lifecycles/effects on purpose to surface unsafe side effects.  
+That is why you may see effects run twice in dev — not a production double fetch by design of Strict Mode alone (still clean up properly).
+
+---
+
+## 27. Fragments
+
+**Q:** What are Fragments?
+
+**Answer:**  
+They let me return multiple children without adding an extra DOM node — `<>...</>` or `<Fragment>`.
+
+---
+
+## 28. Portals
+
+**Q:** What are Portals for?
+
+**Answer:**  
+Render children into a DOM node outside the parent hierarchy — modals, tooltips, toasts — while keeping React parent-child for events and context in most cases.
+
+---
+
+## 29. Reconciliation and keys (deep)
+
+**Q:** How does reconciliation use the element type and keys?
+
+**Answer:**  
+Same position + same type → update that component.  
+Type changes → tear down and create new.  
+Keys help React identify list items so it can move/update instead of remounting wrongly.
+
+---
+
+## 30. Client vs server components (overview)
+
+**Q:** In modern React/Next, what are Server Components vs Client Components?
+
+**Answer:**  
+Server Components render on the server and can reduce JS shipped to the browser.  
+Client Components use state, effects, and browser APIs — marked with `"use client"` in Next.  
+I keep interactive pieces as client and data-heavy static trees on the server when the stack supports it.

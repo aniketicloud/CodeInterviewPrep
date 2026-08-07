@@ -1,0 +1,230 @@
+---
+title: React Coding
+description: UI and hook practice problems — placeholders for interview-style builds (solutions coming gradually).
+---
+
+React coding interviews usually mean **build a small UI** or **implement a hook**.  
+Explain as you type: state shape first, then events, then edge cases.
+
+---
+
+# Solutions (starter set)
+
+## 1. Counter
+
+**Prompt:** Build a counter that increments when a button is clicked. Optional: decrement and reset.
+
+**Tags:** `ui` · `useState`  
+**Difficulty:** Easy
+
+**How I'd explain it:**  
+One piece of state. Buttons call setters. Done.
+
+**Solution:**
+```jsx
+import { useState } from "react";
+
+export function Counter() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div>
+      <p>{count}</p>
+      <button onClick={() => setCount((c) => c - 1)}>-</button>
+      <button onClick={() => setCount((c) => c + 1)}>+</button>
+      <button onClick={() => setCount(0)}>Reset</button>
+    </div>
+  );
+}
+```
+
+---
+
+## 2. useToggle
+
+**Prompt:** Implement a hook that manages a boolean and returns `[value, toggle, setValue]`.
+
+**Tags:** `hooks` · `state`  
+**Difficulty:** Easy
+
+**Solution:**
+```js
+import { useCallback, useState } from "react";
+
+export function useToggle(initial = false) {
+  const [value, setValue] = useState(initial);
+  const toggle = useCallback(() => setValue((v) => !v), []);
+  return [value, toggle, setValue];
+}
+```
+
+---
+
+## 3. usePrevious
+
+**Prompt:** Implement a hook that returns the previous value of a state/prop.
+
+**Tags:** `hooks` · `useRef`  
+**Difficulty:** Easy
+
+**How I'd explain it:**  
+Store the last value in a ref. After render, update the ref. Return the ref’s previous content.
+
+**Solution:**
+```js
+import { useEffect, useRef } from "react";
+
+export function usePrevious(value) {
+  const ref = useRef();
+  useEffect(() => {
+    ref.current = value;
+  }, [value]);
+  return ref.current;
+}
+```
+
+---
+
+# Placeholders
+
+### Todo List
+
+**Prompt:** Build a todo list: add tasks, toggle done, delete tasks.
+
+**Tags:** `ui` · `lists` · `forms`  
+**Difficulty:** Medium
+
+---
+
+### Tabs
+
+**Prompt:** Build tabs that show one panel at a time based on the selected tab.
+
+**Tags:** `ui` · `state` · `a11y`  
+**Difficulty:** Medium
+
+---
+
+### Accordion
+
+**Prompt:** Build an accordion: stacked sections, click title to expand/collapse content.
+
+**Tags:** `ui` · `state`  
+**Difficulty:** Easy
+
+---
+
+### Star Rating
+
+**Prompt:** Build a star rating control (hover preview + click to select).
+
+**Tags:** `ui` · `mouse-events`  
+**Difficulty:** Medium
+
+---
+
+### Modal Dialog
+
+**Prompt:** Build a reusable modal with open/close, overlay click, and Escape to close.
+
+**Tags:** `ui` · `portal` · `a11y`  
+**Difficulty:** Medium
+
+---
+
+### Debounced Search Input
+
+**Prompt:** Input that calls `onSearch(query)` only after the user stops typing for N ms.
+
+**Tags:** `ui` · `debounce` · `hooks`  
+**Difficulty:** Medium
+
+---
+
+### useDebounce
+
+**Prompt:** Hook that returns a debounced version of a value.
+
+**Tags:** `hooks` · `timers`  
+**Difficulty:** Medium
+
+---
+
+### useLocalStorage
+
+**Prompt:** Hook that syncs state with `localStorage` for a given key.
+
+**Tags:** `hooks` · `storage`  
+**Difficulty:** Medium
+
+---
+
+### useFetch
+
+**Prompt:** Hook that fetches a URL and exposes `{ data, error, loading }` with cleanup/abort.
+
+**Tags:** `hooks` · `async` · `fetch`  
+**Difficulty:** Medium
+
+---
+
+### useClickOutside
+
+**Prompt:** Hook that runs a callback when the user clicks outside a ref element.
+
+**Tags:** `hooks` · `dom-events`  
+**Difficulty:** Medium
+
+---
+
+### Transfer List
+
+**Prompt:** Two lists with buttons to move selected items between them.
+
+**Tags:** `ui` · `lists` · `selection`  
+**Difficulty:** Medium
+
+---
+
+### Data Table (basic)
+
+**Prompt:** Table of rows with simple client-side pagination.
+
+**Tags:** `ui` · `pagination`  
+**Difficulty:** Medium
+
+---
+
+### Image Carousel
+
+**Prompt:** Show one image at a time with next/prev controls.
+
+**Tags:** `ui` · `state`  
+**Difficulty:** Medium
+
+---
+
+### Traffic Light
+
+**Prompt:** Cycle green → yellow → red on timers in a loop.
+
+**Tags:** `ui` · `timers`  
+**Difficulty:** Medium
+
+---
+
+### Nested Checkboxes
+
+**Prompt:** Parent checkbox reflects children; toggling parent toggles all children.
+
+**Tags:** `ui` · `trees` · `state`  
+**Difficulty:** Hard
+
+---
+
+### Tic-tac-toe
+
+**Prompt:** Two-player tic-tac-toe with win/draw detection.
+
+**Tags:** `ui` · `game`  
+**Difficulty:** Medium
