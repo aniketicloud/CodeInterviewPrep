@@ -14,9 +14,7 @@ description: Spoken-style answers to common JavaScript interview questions — s
 **Q:** What's the difference between a variable that is `null`, `undefined`, or undeclared?
 
 **Answer:**  
-`undefined` means the variable exists but has no value yet — JS gives that by default.  
-`null` means we deliberately set it to empty.  
-Undeclared means we never created the variable at all — using it throws a `ReferenceError`.
+Great question. `undefined` means the variable exists, but it has no value yet, so JavaScript gives it that default. `null` is different — that is an intentional empty value. And if the variable was never declared at all, using it throws a `ReferenceError`.
 
 **Example:**
 ```js
@@ -27,8 +25,8 @@ let b = null;   // null
 
 <Accordions type="single">
   <Accordion title="More">
-    - `typeof null` is `"object"` (old JS bug).
-    - `typeof` on an undeclared name is `"undefined"` (no throw).
+    - `typeof null` is `"object"` because of an old JavaScript quirk.
+    - `typeof` on an undeclared name is also `"undefined"` and does not throw.
     - `x == null` is true for both `null` and `undefined`.
   </Accordion>
 </Accordions>
@@ -40,9 +38,7 @@ let b = null;   // null
 **Q:** What are the differences between `let`, `var`, and `const`?
 
 **Answer:**  
-`var` is function-scoped and can be redeclared.  
-`let` and `const` are block-scoped and cannot be redeclared in the same scope.  
-`const` must be assigned once and cannot be reassigned — but objects inside can still change.
+To break that down, `var` is function-scoped and can be redeclared, which is why it tends to cause confusing bugs. `let` and `const` are block-scoped and cannot be redeclared in the same scope. `const` is the strongest signal: once assigned, it cannot be reassigned, although the object it points to can still be mutated.
 
 **Example:**
 ```js
@@ -57,8 +53,7 @@ console.log(a); // 1
 
 <Accordions type="single">
   <Accordion title="More">
-    Prefer `const` by default, `let` when the value changes, almost never `var`.  
-    `let`/`const` live in the Temporal Dead Zone until their line runs.
+    I prefer `const` by default, `let` when the binding really needs to change, and I avoid `var` in modern code.
   </Accordion>
 </Accordions>
 
@@ -69,9 +64,7 @@ console.log(a); // 1
 **Q:** What is the difference between `==` and `===`?
 
 **Answer:**  
-`==` compares after type conversion.  
-`===` compares value and type — no conversion.  
-In interviews and real code I almost always use `===`.
+`==` does type coercion, so it can silently convert values before comparing them. `===` compares both value and type, which makes it much safer and more predictable. In real code, I almost always use `===`.
 
 **Example:**
 ```js
@@ -81,8 +74,7 @@ In interviews and real code I almost always use `===`.
 
 <Accordions type="single">
   <Accordion title="More">
-    Common traps: `0 == false`, `"" == 0`, `null == undefined`.  
-    One okay exception: `x == null` to catch both null and undefined.
+    Common traps are things like `0 == false`, `"" == 0`, and `null == undefined`.
   </Accordion>
 </Accordions>
 
@@ -93,8 +85,7 @@ In interviews and real code I almost always use `===`.
 **Q:** What are the various data types in JavaScript?
 
 **Answer:**  
-Primitives: string, number, boolean, null, undefined, symbol, bigint.  
-Everything else is an object — including arrays, functions, dates, and plain objects.
+The primitives are `string`, `number`, `boolean`, `null`, `undefined`, `symbol`, and `bigint`. Everything else is an object, and that includes arrays, functions, dates, and plain objects. That is why the type system can feel a little surprising at first.
 
 **Example:**
 ```js
@@ -113,9 +104,7 @@ typeof function(){} // "function"
 **Q:** What is the difference between `map` and `forEach`?
 
 **Answer:**  
-`forEach` just loops — it returns nothing useful.  
-`map` loops and builds a **new array** from the return values.  
-I use `map` when I need transformed data.
+`forEach` is just a loop for side effects; it does not return a useful array. `map` is for transformation, because it creates a new array from the return values. If I need to change data, I generally reach for `map`.
 
 **Example:**
 ```js
@@ -133,10 +122,7 @@ const doubled = nums.map(n => n * 2); // [2, 4, 6]
 **Q:** Explain the concept of hoisting in JavaScript.
 
 **Answer:**  
-Before code runs, JS sets up declarations in the current scope.  
-For `var`, you can access the name early and get `undefined`.  
-For `let` and `const`, the name exists but using it early throws.  
-Function **declarations** are fully available from the top of the scope.
+Under the hood, JavaScript sets up declarations before it executes the code. For `var`, the binding exists early but starts as `undefined`, which is why it can feel like it is “hoisted” in a strange way. For `let` and `const`, the binding exists too, but it is in the temporal dead zone until the declaration line runs.
 
 **Example:**
 ```js
@@ -157,9 +143,7 @@ function sayHi() { console.log("hi"); }
 **Q:** Explain the concept of scope in JavaScript.
 
 **Answer:**  
-Scope is where a variable is visible.  
-We have global scope, function scope, and block scope (`let`/`const` inside `{}`).  
-Inner code can read outer variables, but not the other way around.
+Scope is really about visibility. A variable is visible in the global scope, inside a function, or inside a block, and that visibility model determines whether code can access it or accidentally overwrite it.
 
 ---
 
@@ -168,8 +152,7 @@ Inner code can read outer variables, but not the other way around.
 **Q:** What is a closure, and how/why would you use one?
 
 **Answer:**  
-A closure is when an inner function still can use variables from the outer function after the outer one finished.  
-We use it for private state, factories, and things like event handlers or React hooks under the hood.
+A closure happens when an inner function still remembers variables from an outer function even after that outer function has finished running. That is why closures are so useful for private state, factories, event handlers, and even some patterns under the hood in frameworks.
 
 **Example:**
 ```js
@@ -184,8 +167,7 @@ c(); // 2
 
 <Accordions type="single">
   <Accordion title="More">
-    Classic gotcha with `var` in a loop + `setTimeout` — all share one `i`.  
-    `let` in the loop fixes it because each iteration has its own binding.
+    A classic gotcha is `var` inside a loop with `setTimeout`; all callbacks share one `i`. `let` fixes that because each iteration gets its own binding.
   </Accordion>
 </Accordions>
 
@@ -196,8 +178,7 @@ c(); // 2
 **Q:** Explain lexical scoping.
 
 **Answer:**  
-Lexical scope means a function’s outer variables are fixed by where the function is **written**, not where it is **called**.  
-That is why closures work the way they do.
+Lexical scoping means a function uses the variables from where it was written, not where it was called. That is the reason closures behave so consistently and why the structure of your code matters so much.
 
 ---
 
@@ -206,18 +187,14 @@ That is why closures work the way they do.
 **Q:** Explain how `this` works in JavaScript.
 
 **Answer:**  
-`this` depends on **how** the function is called, not where it is defined.  
-If I call `obj.method()`, `this` is `obj`.  
-With `new`, `this` is the new instance.  
-With `call`/`apply`/`bind`, we set `this` ourselves.  
-Arrow functions do **not** get their own `this` — they use the outer one.
+The short version is that `this` depends on how the function is called, not where it is defined. If I call `obj.method()`, then `this` is `obj`. With `new`, it becomes the new instance. With `call`, `apply`, or `bind`, I explicitly control it. Arrow functions are special because they do not create their own `this`; they inherit it from the surrounding scope.
 
 **Example:**
 ```js
 const obj = {
   name: "A",
   regular() { return this.name; },
-  arrow: () => this.name, // outer this, not obj
+  arrow: () => this.name,
 };
 obj.regular(); // "A"
 ```
@@ -229,9 +206,7 @@ obj.regular(); // "A"
 **Q:** What's the difference between `.call` and `.apply`?
 
 **Answer:**  
-Both run a function with a chosen `this`.  
-`call` takes arguments one by one.  
-`apply` takes arguments as an array.
+Both methods invoke a function with a chosen `this`, but `call` takes arguments one by one while `apply` takes them as an array. I use them when I need to borrow functionality or explicitly control the execution context.
 
 **Example:**
 ```js
@@ -247,8 +222,7 @@ add.apply(null, [1, 2]);  // 3
 **Q:** Explain `Function.prototype.bind`.
 
 **Answer:**  
-`bind` returns a **new function** with `this` (and optionally some args) locked in.  
-It does not run the function immediately — it prepares it for later.
+`bind` creates a new function with `this` locked in, and it can also pre-fill some arguments. The important thing is that it does not run the function immediately; it prepares it for later use, which is perfect for callbacks.
 
 **Example:**
 ```js
@@ -265,14 +239,13 @@ bound(); // "A"
 **Q:** What advantage is there for using arrow syntax for a method in a constructor? When would you use arrows?
 
 **Answer:**  
-Arrows keep the outer `this`, so they are great as callbacks inside classes or constructors when you do not want `this` to flip.  
-I do **not** use arrows when I need a real method that should get `this` from the caller.
+Arrows are great when I want to preserve the outer `this`, especially inside constructors or callbacks. I would not use them for a method that should behave like a normal object method and pick up `this` from the caller.
 
 **Example:**
 ```js
 function Timer() {
   this.secs = 0;
-  setInterval(() => { this.secs++; }, 1000); // this stays Timer
+  setInterval(() => { this.secs++; }, 1000);
 }
 ```
 
@@ -283,9 +256,7 @@ function Timer() {
 **Q:** Explain the difference between `function foo() {}` and `var foo = function() {}`.
 
 **Answer:**  
-A function declaration is fully hoisted — I can call it above its line.  
-A function expression is only available after that line runs.  
-With `var`, the name is hoisted but the value is `undefined` until assignment.
+A function declaration is hoisted and available earlier in the scope. A function expression is assigned at runtime, so it is only available after that line executes. That difference matters when the timing of execution is important.
 
 ---
 
@@ -294,9 +265,7 @@ With `var`, the name is hoisted but the value is `undefined` until assignment.
 **Q:** Difference between `function Person(){}`, `Person()`, and `new Person()`?
 
 **Answer:**  
-Just defining `function Person(){}` creates a constructor function.  
-Calling `Person()` as a normal function runs the body; `this` is not a new object (and in strict mode is `undefined`).  
-`new Person()` creates a new object, sets its prototype, and returns that instance.
+Defining `function Person(){}` just creates a constructor-like function. Calling `Person()` as a regular function runs it without creating a new object, so `this` is not a fresh instance. Using `new Person()` creates a new object and wires up the prototype chain properly.
 
 ---
 
@@ -305,7 +274,7 @@ Calling `Person()` as a normal function runs the body; `this` is not a new objec
 **Q:** What's a typical use case for anonymous functions?
 
 **Answer:**  
-One-off callbacks — like in `map`, `setTimeout`, or event listeners — when I do not need a named reusable function.
+Anonymous functions are perfect for one-off callbacks, especially in `map`, `setTimeout`, or event listeners, when I do not need a reusable named function.
 
 **Example:**
 ```js
@@ -320,8 +289,7 @@ setTimeout(() => console.log("done"), 100);
 **Q:** What is a higher-order function?
 
 **Answer:**  
-A function that takes another function as input, or returns a function, or both.  
-Examples: `map`, `filter`, `setTimeout`, or a custom `withLogging(fn)`.
+A higher-order function is simply a function that takes another function as input, returns one, or does both. That pattern is the foundation of a lot of modern functional JavaScript.
 
 ---
 
@@ -330,8 +298,7 @@ Examples: `map`, `filter`, `setTimeout`, or a custom `withLogging(fn)`.
 **Q:** Why doesn’t `function foo(){}();` work as an IIFE? What needs to change?
 
 **Answer:**  
-The parser treats that as a function declaration, so the `()` after it is invalid.  
-I wrap it in parentheses: `(function foo(){ ... })();` or use an arrow IIFE.
+Because the parser reads that as a function declaration, not an expression, so the trailing parentheses are invalid. The fix is to wrap it in parentheses so it becomes an expression and can run immediately.
 
 **Example:**
 ```js
@@ -349,8 +316,7 @@ I wrap it in parentheses: `(function foo(){ ... })();` or use an arrow IIFE.
 **Q:** What are the various ways to create objects in JavaScript?
 
 **Answer:**  
-Object literal `{}`, `new Object()`, `Object.create(proto)`, constructor with `new`, and `class` instances.  
-In day-to-day code I mostly use literals and classes.
+I can create objects with literals, `new Object()`, `Object.create()`, constructor functions, or classes. In everyday code, I usually choose object literals or classes depending on the shape of the problem.
 
 ---
 
@@ -359,9 +325,7 @@ In day-to-day code I mostly use literals and classes.
 **Q:** Explain how prototypal inheritance works.
 
 **Answer:**  
-Objects can point to another object as their prototype.  
-If a property is missing, JS walks up that chain until it finds it or hits `null`.  
-`class` / `extends` is nicer syntax on top of the same idea.
+Objects can inherit from another object through the prototype chain. If JavaScript cannot find a property on the object itself, it keeps walking up the chain until it finds it or reaches `null`.
 
 **Example:**
 ```js
@@ -378,9 +342,7 @@ console.log(dog.eats); // true — from prototype
 **Q:** What is the prototype chain and how does it work?
 
 **Answer:**  
-It is the linked list of prototypes an object uses for property lookup.  
-`obj → proto → proto → ... → null`.  
-That is how shared methods like array `.map` work without copying them onto every array.
+The prototype chain is the lookup path JavaScript uses to find properties and methods. That is why shared methods like array `.map` can exist once on the prototype and still work for every array instance.
 
 ---
 
@@ -389,9 +351,7 @@ That is how shared methods like array `.map` work without copying them onto ever
 **Q:** What are the differences between ES2015 classes and ES5 function constructors?
 
 **Answer:**  
-Classes are cleaner syntax for the same prototype model.  
-They are not hoisted like function declarations, and calling a class without `new` throws.  
-Methods land on the prototype; the mental model is easier to read.
+Classes are a cleaner syntax over the same underlying prototype model. They are not hoisted like function declarations, and calling a class without `new` throws, which makes the intent clearer.
 
 ---
 
@@ -400,7 +360,7 @@ Methods land on the prototype; the mental model is easier to read.
 **Q:** Why might you want to create static class members?
 
 **Answer:**  
-Static methods belong to the **class itself**, not each instance — good for helpers like `User.validate(email)` or factory methods.
+Static members belong to the class itself rather than each instance, which is ideal for helpers and factory methods. That keeps utility logic grouped in one place and avoids creating unnecessary instances.
 
 **Example:**
 ```js
@@ -417,9 +377,7 @@ MathUtil.double(4); // 8
 **Q:** What is the difference between a `Map` and a plain object?
 
 **Answer:**  
-Objects only use strings/symbols as keys.  
-`Map` can use any value as a key, keeps insertion order clearly, and has a reliable `.size`.  
-For arbitrary key/value collections I prefer `Map`; for simple records I use objects.
+Plain objects are great for simple records, but their keys are effectively strings or symbols. A `Map` can use any value as a key, keeps insertion order more clearly, and gives me a reliable `.size` property.
 
 ---
 
@@ -428,9 +386,7 @@ For arbitrary key/value collections I prefer `Map`; for simple records I use obj
 **Q:** What are the differences between `Map`/`Set` and `WeakMap`/`WeakSet`?
 
 **Answer:**  
-Weak versions only accept objects as keys/values and hold them **weakly** so GC can clean them up.  
-They are not iterable and have no size.  
-Useful for private metadata on objects without leaking memory.
+The weak versions only accept objects as keys or values and hold them weakly, so they do not prevent garbage collection. They are not iterable and have no `.size`, but they are very useful for attaching metadata without leaking memory.
 
 ---
 
@@ -439,8 +395,7 @@ Useful for private metadata on objects without leaking memory.
 **Q:** What are `Symbol`s used for?
 
 **Answer:**  
-Symbols are unique identifiers — great for “hidden” object keys that will not clash with normal string keys.  
-Also used by JS itself for protocols like `Symbol.iterator`.
+Symbols are unique identifiers, which makes them useful for hidden object properties that will not collide with normal string keys. JavaScript itself also uses them for protocols like `Symbol.iterator`.
 
 ---
 
@@ -449,8 +404,7 @@ Also used by JS itself for protocols like `Symbol.iterator`.
 **Q:** What are object getters and setters for?
 
 **Answer:**  
-They let you run code when a property is read or written, while still looking like a normal property.  
-Useful for validation or computed fields.
+Getters and setters let me run code when a property is read or written while still exposing it like a normal property. That is useful for computed values, validation, and keeping data consistent.
 
 **Example:**
 ```js
@@ -469,8 +423,7 @@ user.full; // "A B"
 **Q:** What are object property flags and descriptors?
 
 **Answer:**  
-Each property can be configurable, enumerable, writable, and have a value or get/set.  
-`Object.defineProperty` / `getOwnPropertyDescriptor` let us inspect or lock those flags down.
+Each property can have flags like `configurable`, `enumerable`, and `writable`, and it can be backed by a value or a getter/setter. `Object.defineProperty` lets me inspect or control those flags when I need that kind of precision.
 
 ---
 
@@ -479,8 +432,7 @@ Each property can be configurable, enumerable, writable, and have a value or get
 **Q:** What are proxies in JavaScript used for?
 
 **Answer:**  
-A `Proxy` wraps an object and lets us intercept get/set/delete and more.  
-People use them for validation, reactive systems, or logging — frameworks sometimes use this idea under the hood.
+A `Proxy` wraps an object and intercepts operations like `get`, `set`, and `delete`. That makes them powerful for validation, logging, and reactive systems, although they can make code harder to reason about if overused.
 
 ---
 
@@ -489,9 +441,7 @@ People use them for validation, reactive systems, or logging — frameworks some
 **Q:** Explain mutable vs immutable objects.
 
 **Answer:**  
-Mutable means we can change the value after creation — normal objects and arrays.  
-Immutable means we treat data as read-only and create new copies when something changes.  
-Immutability makes bugs easier to track, especially in React state.
+Mutable objects can change after creation, while immutable objects are treated as read-only and replaced when something changes. Immutability is a huge advantage in state management because it makes bugs easier to track and reason about.
 
 ---
 
@@ -500,9 +450,7 @@ Immutability makes bugs easier to track, especially in React state.
 **Q:** What are the benefits of spread syntax and how is it different from rest?
 
 **Answer:**  
-Spread **expands** values: copy arrays/objects, pass args.  
-Rest **collects** remaining values into an array or object.  
-Same `...` syntax, opposite jobs.
+Spread expands values, while rest collects them. The syntax is the same, but the job is opposite: spread copies or passes values out, rest gathers values in.
 
 **Example:**
 ```js
@@ -518,9 +466,7 @@ function f(first, ...rest) {} // rest
 **Q:** What are iterators and generators and what are they used for?
 
 **Answer:**  
-An iterator is an object with `next()` that yields values.  
-A generator function (`function*`) makes writing custom iterators easy with `yield`.  
-Used for lazy sequences and custom `for...of` behavior.
+An iterator yields values one at a time through `next()`, and generators make it much easier to write custom iterables with `yield`. They are useful for lazy sequences and custom traversal logic.
 
 ---
 
@@ -531,9 +477,7 @@ Used for lazy sequences and custom `for...of` behavior.
 **Q:** What is the event loop?
 
 **Answer:**  
-JS runs on one main call stack. Async work finishes later and queues callbacks.  
-The event loop waits until the stack is empty, then runs microtasks first (Promises), then one macrotask (like `setTimeout`), and repeats.  
-That is how async works without multi-threaded JS code in the browser main thread.
+JavaScript runs on a single main thread, so async work is queued and handled later by the event loop. The loop processes microtasks first, then macrotasks, which is why Promises often run before timers.
 
 ---
 
@@ -542,8 +486,7 @@ That is how async works without multi-threaded JS code in the browser main threa
 **Q:** Explain synchronous vs asynchronous functions.
 
 **Answer:**  
-Sync code runs line by line and blocks until each step finishes.  
-Async starts something that finishes later and lets other code run in between — network calls, timers, file reads in Node.
+Synchronous code runs line by line and blocks until each step is done. Asynchronous code starts work and lets the program keep moving so the UI does not freeze and network requests can complete later.
 
 ---
 
@@ -552,9 +495,7 @@ Async starts something that finishes later and lets other code run in between �
 **Q:** Pros and cons of Promises instead of callbacks?
 
 **Answer:**  
-Promises avoid deep nesting (“callback hell”) and give a clear success/error chain with `then`/`catch`.  
-They also compose better with `Promise.all` and async/await.  
-Downside: slightly more concepts to learn, and forgotten rejections can still bite you.
+Promises avoid deep nesting and give me a clearer success and error path through `then` and `catch`. They also compose better with `Promise.all` and `async/await`, though they do add a little more mental overhead at first.
 
 ---
 
@@ -563,8 +504,7 @@ Downside: slightly more concepts to learn, and forgotten rejections can still bi
 **Q:** Explain the different states of a Promise.
 
 **Answer:**  
-A Promise starts **pending**, then becomes **fulfilled** with a value or **rejected** with a reason.  
-Once settled, it never changes again.
+A promise starts in `pending`, then settles to `fulfilled` or `rejected`. Once it settles, it stays that way forever.
 
 ---
 
@@ -573,9 +513,7 @@ Once settled, it never changes again.
 **Q:** What is async/await and how does it simplify async code?
 
 **Answer:**  
-`async` functions always return a Promise.  
-`await` pauses that function until the Promise settles, so the code reads top to bottom.  
-Errors go to `try/catch` like normal sync code.
+`async` functions always return a promise, and `await` pauses the function until that promise settles. That makes async flow read much more like regular synchronous code, which is why it is so popular.
 
 **Example:**
 ```js
@@ -596,9 +534,7 @@ async function load() {
 **Q:** How is `Promise.all` different from `Promise.allSettled`?
 
 **Answer:**  
-`Promise.all` fails fast — one reject rejects the whole thing.  
-`allSettled` waits for every promise and gives you each result or reason.  
-Use `all` when everything must succeed; `allSettled` when you want the full report.
+`Promise.all` is fail-fast: one rejection rejects everything. `Promise.allSettled` waits for all of them to finish and gives me every result or reason, which is better when I want the full report.
 
 ---
 
@@ -607,9 +543,7 @@ Use `all` when everything must succeed; `allSettled` when you want the full repo
 **Q:** Explain the microtask queue.
 
 **Answer:**  
-Microtasks are high-priority jobs — mainly Promise callbacks and `queueMicrotask`.  
-After the current stack clears, **all** microtasks run before the next timer/macrotask.  
-That is why a resolved Promise often runs before a `setTimeout(0)`.
+Microtasks are high-priority jobs, mainly Promise callbacks and `queueMicrotask`. After the current stack finishes, all microtasks run before the next macrotask, which is why promises often beat timers.
 
 ---
 
@@ -618,7 +552,7 @@ That is why a resolved Promise often runs before a `setTimeout(0)`.
 **Q:** How do you abort a web request with `AbortController`?
 
 **Answer:**  
-I create a controller, pass `signal` to `fetch`, and call `controller.abort()` when I want to cancel — for example on unmount or a new search.
+I create a controller, pass its signal to `fetch`, and call `abort()` when I want to cancel the request, such as on unmount or when a new search begins.
 
 **Example:**
 ```js
@@ -636,9 +570,7 @@ controller.abort();
 **Q:** Explain event delegation.
 
 **Answer:**  
-Instead of a listener on every child, I put one listener on a parent.  
-Events bubble up, so I check `event.target` and handle it.  
-Better for long lists and for items added later.
+Instead of attaching a listener to every child, I attach one listener to a parent and inspect the event target. That is more efficient, scales better, and handles dynamically added items naturally.
 
 **Example:**
 ```js
@@ -656,8 +588,7 @@ list.addEventListener("click", (e) => {
 **Q:** Describe event bubbling.
 
 **Answer:**  
-After the target handles the event, it goes up to parents: target → parent → … → document.  
-That is the phase most of our listeners use by default.
+After the target handles the event, it moves upward through the ancestor chain: target, parent, grandparent, and so on. That is the default path most event listeners rely on.
 
 ---
 
@@ -666,9 +597,7 @@ That is the phase most of our listeners use by default.
 **Q:** Describe event capturing.
 
 **Answer:**  
-Capturing goes the other way first: document → … → parent → target.  
-I opt in with `addEventListener(type, fn, true)` or `{ capture: true }`.  
-Rarely needed, but good to know for special cases.
+Capturing works in the opposite direction first: it travels from the document down to the target. I opt into it with `addEventListener(..., true)` or `{ capture: true }` when I need that phase specifically.
 
 ---
 
@@ -677,9 +606,7 @@ Rarely needed, but good to know for special cases.
 **Q:** Difference between `mouseenter` and `mouseover`?
 
 **Answer:**  
-`mouseover` bubbles and also fires when you enter child elements.  
-`mouseenter` does not bubble and only cares about entering the element itself.  
-For “hover this card” I usually prefer `mouseenter` / `mouseleave`.
+`mouseover` bubbles and also fires when you enter child elements. `mouseenter` does not bubble and only cares about entering the element itself, which usually makes it a cleaner choice for hover interactions.
 
 ---
 
@@ -688,9 +615,7 @@ For “hover this card” I usually prefer `mouseenter` / `mouseleave`.
 **Q:** Difference between cookie, `sessionStorage`, and `localStorage`?
 
 **Answer:**  
-Cookies are small and go to the server on requests — good for auth if set carefully.  
-`localStorage` stays until cleared, same origin, not sent automatically.  
-`sessionStorage` is per tab and clears when the tab closes.
+Cookies are small and are sent to the server on requests, so they are useful for authentication and server-side state. `localStorage` persists until I clear it, while `sessionStorage` is scoped to a tab and goes away when that tab closes.
 
 ---
 
@@ -699,10 +624,7 @@ Cookies are small and go to the server on requests — good for auth if set care
 **Q:** Difference between `<script>`, `<script async>`, and `<script defer>`?
 
 **Answer:**  
-Normal script blocks HTML parsing while it downloads and runs.  
-`async` downloads in parallel and runs as soon as ready — order not guaranteed.  
-`defer` downloads in parallel and runs after HTML is parsed, in order.  
-For most page scripts I want `defer` or `type="module"`.
+A normal script blocks HTML parsing while it downloads and runs. `async` downloads in parallel and runs as soon as it is ready, which means order is not guaranteed. `defer` also downloads in parallel, but it waits until parsing is complete and then runs in order. For most page scripts, `defer` or `type="module"` is the better default.
 
 ---
 
@@ -711,9 +633,7 @@ For most page scripts I want `defer` or `type="module"`.
 **Q:** Explain AJAX in simple terms.
 
 **Answer:**  
-AJAX means updating parts of a page by talking to the server without a full reload.  
-Today that is usually `fetch` + JSON, not necessarily XML.  
-Same idea as “async HTTP from the browser.”
+AJAX is the pattern of updating part of a page without doing a full reload. In modern apps, that usually means `fetch` plus JSON rather than anything XML-related.
 
 ---
 
@@ -722,9 +642,7 @@ Same idea as “async HTTP from the browser.”
 **Q:** Differences between `XMLHttpRequest` and `fetch`?
 
 **Answer:**  
-`fetch` is promise-based, cleaner, and what I use by default.  
-XHR is older, event-based, and more verbose.  
-Note: `fetch` only rejects on network failure — HTTP 404 still resolves; I check `response.ok`.
+`fetch` is promise-based and cleaner, which is why I use it by default. XHR is older and event-based, so it is more verbose. One subtlety is that `fetch` only rejects on network failure, not on HTTP errors like `404`, so I check `response.ok`.
 
 ---
 
@@ -733,7 +651,7 @@ Note: `fetch` only rejects on network failure — HTTP 404 still resolves; I che
 **Q:** What are polyfills for?
 
 **Answer:**  
-A polyfill is code that adds a modern feature to older environments that do not support it natively — so we can write newer JS APIs with broader support.
+Polyfills add modern features to older environments that do not support them natively, so I can write newer JavaScript APIs and still support a broader range of browsers.
 
 ---
 
@@ -742,9 +660,7 @@ A polyfill is code that adds a modern feature to older environments that do not 
 **Q:** What are workers used for?
 
 **Answer:**  
-Web Workers run JS on a **background thread** so heavy work does not freeze the UI.  
-They cannot touch the DOM; we talk to them with messages.  
-Good for big calculations or parsing large data.
+Web workers run JavaScript in a background thread so heavy work does not freeze the UI. They cannot touch the DOM, so I use them for intense calculations or parsing large datasets.
 
 ---
 
@@ -755,9 +671,7 @@ Good for big calculations or parsing large data.
 **Q:** Differences between CommonJS and ES modules?
 
 **Answer:**  
-CJS uses `require` / `module.exports` and is common in older Node.  
-ESM uses `import` / `export`, is static and tree-shakeable, and is the modern standard in browsers and Node.  
-I prefer ESM for new code.
+CommonJS uses `require` and `module.exports`, which is common in older Node code. ES modules use `import` and `export`, they are static and tree-shakeable, and they are the modern standard in both browsers and Node.
 
 ---
 
@@ -766,9 +680,7 @@ I prefer ESM for new code.
 **Q:** Why is extending built-in objects not a good idea?
 
 **Answer:**  
-If I add methods to `Array.prototype`, they can clash with future JS or other libraries.  
-Code becomes surprising for the next developer.  
-Better: write a utility function.
+If I add methods to `Array.prototype`, I can create conflicts with future JavaScript features or other libraries. That makes the code harder to reason about and easier to break later, so utility functions are usually a better choice.
 
 ---
 
@@ -777,9 +689,7 @@ Better: write a utility function.
 **Q:** Why leave the global scope alone?
 
 **Answer:**  
-Globals are easy to overwrite by accident and hard to track.  
-Two scripts can fight over the same name.  
-I keep things in modules or IIFEs instead of attaching to `window`.
+Globals are easy to overwrite by accident and hard to track, especially when multiple scripts share the page. I prefer modules and closures so the code stays isolated and predictable.
 
 ---
 
@@ -788,9 +698,7 @@ I keep things in modules or IIFEs instead of attaching to `window`.
 **Q:** What is `'use strict'` for?
 
 **Answer:**  
-Strict mode turns silent mistakes into errors — like assigning to undeclared variables.  
-It also changes some `this` behavior.  
-Modules are strict by default.
+Strict mode turns silent mistakes into real errors, such as assigning to undeclared variables. It also changes some `this` behavior, and modules are strict by default anyway.
 
 ---
 
@@ -799,9 +707,7 @@ Modules are strict by default.
 **Q:** What tools and techniques do you use for debugging JS?
 
 **Answer:**  
-Browser DevTools: breakpoints, step through, watch, network, performance.  
-`console.log` for quick checks, then real breakpoints for logic bugs.  
-Source maps help when code is bundled.
+I start with quick checks like `console.log`, but for serious bugs I use breakpoints, stepping through code, and the browser’s network and performance tools. Source maps are also essential when code is bundled.
 
 ---
 
@@ -810,9 +716,7 @@ Source maps help when code is bundled.
 **Q:** How does JavaScript garbage collection work?
 
 **Answer:**  
-JS free memory for values that are no longer reachable from roots (globals, stack, etc.).  
-Main idea is mark-and-sweep.  
-I avoid leaks by removing listeners and clearing references when done — especially with closures and detached DOM nodes.
+JavaScript frees memory for values that are no longer reachable from the root set, which includes globals and the call stack. The main model is mark-and-sweep, and leaks usually come from forgotten listeners, lingering references, or closures.
 
 ---
 
@@ -821,9 +725,7 @@ I avoid leaks by removing listeners and clearing references when done — especi
 **Q:** What are server-sent events?
 
 **Answer:**  
-SSE is a one-way stream from server to browser over HTTP.  
-The browser listens with `EventSource`.  
-Good for live feeds when we do not need full two-way WebSockets.
+Server-sent events are a one-way stream from the server to the browser over HTTP. They are great for live feeds or notifications when I do not need the full two-way complexity of WebSockets.
 
 ---
 
@@ -832,8 +734,7 @@ Good for live feeds when we do not need full two-way WebSockets.
 **Q:** Explain debouncing and throttling.
 
 **Answer:**  
-Debounce: wait until calls **stop** for N ms, then run once — good for search input.  
-Throttle: run at most once every N ms while events keep firing — good for scroll/resize.
+Debounce waits until a burst of events stops before acting once, which is great for search boxes. Throttle ensures an action runs at most once in a given period, which is more useful for scroll and resize handlers.
 
 ---
 
@@ -842,9 +743,7 @@ Throttle: run at most once every N ms while events keep firing — good for scro
 **Q:** Difference between shallow copy and deep copy?
 
 **Answer:**  
-Shallow copy copies the top level only — nested objects are still shared.  
-Deep copy clones nested data too.  
-Spread and `Object.assign` are shallow; `structuredClone` or careful recursion for deep.
+A shallow copy clones only the top level, so nested objects are still shared. A deep copy clones nested data too, which is safer when I truly need independent data.
 
 **Example:**
 ```js
@@ -860,9 +759,7 @@ shallow.n.x = 2; // also changes a.n.x
 **Q:** Difference between `event.preventDefault()` and `event.stopPropagation()`?
 
 **Answer:**  
-`preventDefault` stops the browser’s default action (like form submit or link navigate).  
-`stopPropagation` stops the event from moving to other listeners up or down the tree.  
-Different jobs — people mix them up a lot.
+`preventDefault()` stops the browser’s default action, such as submitting a form or navigating a link. `stopPropagation()` stops the event from moving through the rest of the event chain, and those are different concerns.
 
 ---
 
@@ -873,8 +770,7 @@ Different jobs — people mix them up a lot.
 **Q:** What are template literals?
 
 **Answer:**  
-Backtick strings that allow `${expression}` and multi-line text.  
-Cleaner than string concatenation.
+Template literals use backticks and support interpolation with `${expression}`, which makes strings much cleaner than concatenation. They also work well for multi-line strings.
 
 ---
 
@@ -883,7 +779,7 @@ Cleaner than string concatenation.
 **Q:** Explain destructuring for objects and arrays.
 
 **Answer:**  
-It is a short way to pull values out into variables.
+Destructuring is a concise way to pull values out of objects or arrays into variables. It makes code cleaner and reduces a lot of repetitive syntax.
 
 **Example:**
 ```js
@@ -898,9 +794,7 @@ const [first, second] = list;
 **Q:** What is the DOM and how is it structured?
 
 **Answer:**  
-The DOM is the browser’s tree representation of the page.  
-Nodes have parents, children, and siblings.  
-JS can read and change that tree to update the UI.
+The DOM is the browser’s tree representation of the page. Nodes are arranged as parent-child-sibling relationships, and JavaScript can read and modify that tree to update the UI.
 
 ---
 
@@ -909,9 +803,7 @@ JS can read and change that tree to update the UI.
 **Q:** Difference between `innerHTML` and `textContent`?
 
 **Answer:**  
-`textContent` sets plain text — safer.  
-`innerHTML` parses HTML — powerful but risky with user input (XSS).  
-I default to `textContent` unless I fully control the HTML.
+`textContent` sets plain text and is safer by default. `innerHTML` parses HTML, which is powerful but risky when the input is not fully trusted because of XSS.
 
 ---
 
@@ -920,6 +812,4 @@ I default to `textContent` unless I fully control the HTML.
 **Q:** Explain the same-origin policy.
 
 **Answer:**  
-Browsers block a page from freely reading data from another origin (scheme + host + port).  
-That protects users.  
-Cross-origin APIs need CORS or other controlled mechanisms.
+The same-origin policy prevents one origin from freely reading data from another origin, which is a core browser security boundary. If I need cross-origin access, I rely on controlled mechanisms like CORS.
